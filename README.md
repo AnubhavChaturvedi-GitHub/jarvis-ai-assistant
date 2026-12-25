@@ -62,7 +62,7 @@ The library set was checked for Windows. A full start on Windows was not part of
 | Part | Today | Note |
 |:--|:--|:--|
 | Command rules, 175 websites, keys | ✅ | English words, matched one by one |
-| The voice of Jarvis | ✅ | Free online voice |
+| The voice of Jarvis | ❌ | The free online voice now asks for a key. Answers are still written on the screen |
 | Speech page | ✅ | Opens. It needs the fix in step 2 to be used |
 | Alarms and reminders | ⚠️ | Need step 3. Times at 10 o'clock are ignored |
 | Chat: "Jarvis, ..." | ❌ | The chat service behind it no longer answers |
@@ -72,10 +72,11 @@ The library set was checked for Windows. A full start on Windows was not part of
 
 ## Want to help?
 
-The four red parts are mostly one file each. Pull requests are welcome.
+The five red parts are mostly one file each. Pull requests are welcome.
 
 | File | What it must do |
 |:--|:--|
+| `TextToSpeech/Fast_DF_TTS.py` | Take text, say it. The voice that is built into Windows would do |
 | `Brain/brain.py` | Take text, give text. Any chat model fits, also one on your own computer |
 | `Vision/Vbrain.py` | Take a picture, give text |
 | `TextToImage/gen_image.py` | Take text, save a picture |
