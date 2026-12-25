@@ -1,15 +1,25 @@
+# A picture from words, by pollinations.ai: free, no key.
+import re
+import time
+import webbrowser
+from urllib.parse import quote
 import requests
-from PIL import Image
-from io import BytesIO
+from settings import DATA
+
 
 def generate_image(text):
-    url = 'https://api.airforce/v1/imagine2'
-    params = {'prompt': text}
-    response = requests.get(url, params=params)
-    if response.status_code == 200:
-        image = Image.open(BytesIO(response.content))
-        image.save('generated_image.png')
-        image.show()
-        print('Image saved as generated_image.png')
-    else:
-        print(f'Failed to retrieve image. Status code: {response.status_code}')
+    text = text.strip(" .?!")
+    if not text:
+        return "What should be in the picture? Say for example: generate image a red bicycle."
+    try:
+        reply = requests.get("https://image.pollinations.ai/prompt/" + quote(text, safe=""), timeout=120)
+    except requests.RequestException:
+        return "I cannot reach the picture service right now."
+    if reply.status_code != 200 or not reply.headers.get("content-type", "").startswith("image/"):
+        print("Status", reply.status_code)
+        return "The picture service did not answer. Please try again later."
+    name = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:40] or "picture"
+    file = DATA / f"{name}-{int(time.time())}.jpg"
+    file.write_bytes(reply.content)
+    webbrowser.open(file.as_uri())
+    return "Your picture is ready, sir."

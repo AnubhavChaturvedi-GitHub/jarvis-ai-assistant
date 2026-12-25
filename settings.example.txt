@@ -1,0 +1,21 @@
+# Copy this file to settings.txt and fill it in. settings.txt stays on your computer, git ignores it.
+
+# 1. Who thinks for Jarvis? Pick one:
+#    groq        free key, very fast            https://console.groq.com/keys
+#    gemini      free key, by Google            https://aistudio.google.com/apikey
+#    openrouter  free key, many free models     https://openrouter.ai/keys
+#    ollama      no key, runs on your computer  https://ollama.com
+#    or the address of any other service that speaks the OpenAI format, for example http://localhost:1234/v1
+SERVICE = groq
+
+# 2. Your own key. Never share it, never put it into a file that goes online.
+KEY =
+
+# 3. All the rest can stay empty.
+#    Name of another model, for words and for pictures:
+MODEL =
+PICTURE_MODEL =
+#    Address of a phone camera (the DroidCam app shows it), for example http://192.168.1.20:4747/video
+PHONE_CAMERA =
+#    Name of a voice that is installed on your computer:
+VOICE =

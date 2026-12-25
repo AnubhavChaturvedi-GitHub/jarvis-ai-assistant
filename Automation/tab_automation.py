@@ -58,9 +58,9 @@ def perform_browser_action(text):
         zoom_out()
     elif "refresh page" in text or "page refresh karo" in text:
         refresh_page()
-    elif "switch to next tab" in text or "next tab par jao" in text:
+    elif "next tab" in text or "next tab par jao" in text:
         switch_to_next_tab()
-    elif "switch to previous tab" in text or "previous tab par jao" in text:
+    elif "previous tab" in text or "previous tab par jao" in text:
         switch_to_previous_tab()
     elif "open history" in text or "history kholo" in text:
         open_history()
@@ -77,4 +77,5 @@ def perform_browser_action(text):
     elif "open private window" in text or "private window kholo" in text:
         open_private_window()
     else:
-        pass
+        return False
+    return True

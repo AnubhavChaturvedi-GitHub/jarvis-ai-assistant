@@ -1,37 +1,11 @@
 requests
-
-winotify
-
+selenium>=4.20
 pyautogui
-
 pywhatkit
-
-playsound==1.2.2
-
 psutil
-
-selenium
-
-webdriver_manager
-
-webscout
-
-lxml_html_clean
-
-gradio_client
-
-colorlog
-
-yaspin
-
 opencv-python
-
-pyaudio
-
-scipy
-
-wmi
-
-comtypes
-
-pycaw
+winotify; sys_platform == "win32"
+wmi; sys_platform == "win32"
+comtypes; sys_platform == "win32"
+pycaw>=20260927; sys_platform == "win32"
+pyaudio; sys_platform == "win32"
