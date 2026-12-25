@@ -53,10 +53,6 @@ def perform_media_action(text):
         volume_up()
     elif "volume down" in text or "volume ghatao" in text:
         volume_down()
-    elif "seek forward" in text or "aage badhao" in text:
-        seek_forward()
-    elif "seek backward" in text or "peeche karo" in text:
-        seek_backward()
     elif "seek forward 10 seconds" in text or "10 second aage badhao" in text:
         seek_forward_10s()
     elif "seek backward 10 seconds" in text or "10 second peeche karo" in text:
@@ -73,14 +69,19 @@ def perform_media_action(text):
         seek_to_previous_chapter()
     elif "seek to next chapter" in text or "next chapter par jao" in text:
         seek_to_next_chapter()
+    elif "seek forward" in text or "aage badhao" in text:
+        seek_forward()
+    elif "seek backward" in text or "peeche karo" in text:
+        seek_backward()
     elif "decrease playback speed" in text or "speed kam karo" in text:
         decrease_playback_speed()
     elif "increase playback speed" in text or "speed badhao" in text:
         increase_playback_speed()
-    elif "move to next video" in text or "next video par jao" in text:
+    elif "next video" in text or "next video par jao" in text:
         move_to_next_video()
-    elif "move to previous video" in text or "previous video par jao" in text:
+    elif "previous video" in text or "previous video par jao" in text:
         move_to_previous_video()
     else:
-        pass
+        return False
+    return True
 

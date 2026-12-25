@@ -1,91 +1,50 @@
+# Reminders: "tell me to study at 9:30 pm", "set alarm at 7 am". One line per reminder: 21:30 = study
 import re
-from os import getcwd
+from settings import REMINDERS
 
-def parse_input(input_text):
-    # Regular expression to extract time in format like "07:30 PM" or "8:00pm"
-    time_regex = r'(\d{1,2}:\d{2} ?(?:AM|PM|am|pm))'
-    
-    # Find all matches of time in the input text
-    times = re.findall(time_regex, input_text)
-    
-    if times:
-        # Assuming the first time found is the intended time
-        time_match = times[0]
+TIME = re.compile(r"\b(\d{1,2})(?:[:.](\d{2}))?\s*([ap])\.?\s?m\b\.?|\b(\d{1,2}):(\d{2})\b", re.I)
 
-        # Normalize the time format to "hh:mmAM/PM"
-        formatted_time = time_match.strip().replace(" ", "").upper()
-        updated_input_text = input_text.replace(time_match, "").replace("at", "").replace("tell me", "").replace("Tell me", "").replace("to", "").strip()
-        
-        # Combine formatted time with command
-        formatted_output = f"{formatted_time} = Sir tis is Your {updated_input_text} time"
-        
-        return formatted_output, formatted_time
+
+def find_time(text):
+    """("21:30", text without the time) or (None, text)"""
+    m = TIME.search(text)
+    if not m:
+        return None, text
+    if m[3]:
+        hour, minute = int(m[1]), int(m[2] or 0)
+        if not 1 <= hour <= 12:
+            return None, text
+        hour = hour % 12 + (12 if m[3].lower() == "p" else 0)
     else:
-        return "No valid time found in input", None
-
-def save_to_file(output_text, time, filename):
-    try:
-        with open(filename, 'r') as file:
-            lines = file.readlines()
-    except FileNotFoundError:
-        lines = []
-
-    time_found = False
-    with open(filename, 'w') as file:
-        for line in lines:
-            if line.startswith(time):
-                file.write(output_text + '\n')
-                time_found = True
-            else:
-                file.write(line)
-        if not time_found:
-            file.write(output_text + '\n')
-
-# Example usage:
-def input_manage(input_text):
-        output, time = parse_input(input_text)
-
-        if output != "No valid time found in input":
-            save_to_file(output, time, r'C:\Users\chatu\OneDrive\Desktop\Jarvis\schedule.txt')
-            print("Schedule_Data_Saved")
-        else:
-            print(output)
+        hour, minute = int(m[4]), int(m[5])
+    if hour > 23 or minute > 59:
+        return None, text
+    return f"{hour:02d}:{minute:02d}", (text[:m.start()] + text[m.end():]).strip()
 
 
+def spoken(clock):
+    hour, minute = map(int, clock.split(":"))
+    return f"{hour % 12 or 12}{f':{minute:02d}' if minute else ''} {'pm' if hour > 11 else 'am'}"
 
 
+def save(clock, what):
+    with open(REMINDERS, "a", encoding="utf-8") as file:
+        file.write(f"{clock} = {what}\n")
 
-def parse_input_Alarm(input_text):
-    # Regular expression to extract time in format like "07:30 PM" or "8:00pm"
-    time_regex = r'(\d{1,2}:\d{2} ?(?:AM|PM|am|pm))'
-    
-    # Find all matches of time in the input text
-    times = re.findall(time_regex, input_text)
-    
-    if times:
-        # Assuming the first time found is the intended time
-        time_match = times[0]
 
-        # Normalize the time format to "hh:mmAM/PM"
-        formatted_time = time_match.strip().replace(" ", "").upper()
-        
-        return formatted_time
-    else:
-        return "No valid time found in input", None
+def input_manage(text):
+    clock, rest = find_time(text)
+    if not clock:
+        return "At what time? Say for example: tell me to study at 9:30 pm."
+    what = re.sub(r"^(tell me|remind me)\s*(to|about|that)?\s*", "", rest)
+    what = re.sub(r"\s*\bat\s*$", "", what).strip() or "your reminder"
+    save(clock, what)
+    return f"I will tell you at {spoken(clock)}: {what}."
 
-def save_to_Alarmfile(time, filename):
-    try:
-        with open(filename, 'w') as file:
-            file.write(str(time) + '\n')
-    except FileNotFoundError:
-            print("fine not found")
 
-def input_manage_Alam(input_text):
-        time = parse_input_Alarm(input_text)
-
-        if time != "No valid time found in input":
-            save_to_Alarmfile(time, r'C:\Users\chatu\OneDrive\Desktop\Jarvis\Alam_data.txt')
-            print("Schedule_Data_Saved")
-        else:
-            print("pass")
-
+def input_manage_Alam(text):
+    clock, _ = find_time(text)
+    if not clock:
+        return "At what time? Say for example: set alarm at 7 am."
+    save(clock, "ALARM")
+    return f"The alarm is set for {spoken(clock)}."

@@ -1,0 +1,11 @@
+# yours, not for the internet
+settings.txt
+my_files/
+PyWhatKit_DB.txt
+*.log
+
+__pycache__/
+*.pyc
+venv/
+.venv/
+chromedriver*

@@ -1,14 +1,8 @@
-import requests # pip install requests
+import requests
 
 
-def is_Online(url = "https://www.google.com",timeout=5):
+def is_Online(url="https://www.google.com", timeout=5):
     try:
-        response = requests.get(url,timeout=timeout)
-        return response.status_code >= 200 and response.status_code<300
-    except requests.ConnectionError:
+        return requests.get(url, timeout=timeout).ok
+    except requests.RequestException:
         return False
-    
-
-
-
-    

@@ -8,7 +8,7 @@
 
 <img alt="Windows" src=".github/readme/pill-windows.svg" height="26"> <img alt="Python 3.12" src=".github/readme/pill-python-3-12.svg" height="26"> <img alt="GPL v3" src=".github/readme/pill-gpl-v3.svg" height="26"> <img alt="From 2024" src=".github/readme/pill-from-2024.svg" height="26">
 
-> **Jarvis is from 2024, and the web has moved on.** It needs a few small repairs before it runs again. The exact list is below, checked part by part on 26 December 2026.
+> **Jarvis is from 2024 and was repaired in December 2026.** Now he thinks with a service that you choose, and speaks with the voice of your own PC.
 
 ## Say it, and it happens
 
@@ -26,69 +26,93 @@
   <source media="(min-width: 640px) and (prefers-color-scheme: light)" srcset=".github/readme/how-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset=".github/readme/how-dark-phone.svg">
   <source media="(prefers-color-scheme: light)" srcset=".github/readme/how-light-phone.svg">
-  <img alt="How it works: 1. You speak: A hidden Chrome window turns your voice into text. 2. It reads: The text goes to input.txt. Simple word rules find the command. 3. It acts: It presses keys, opens apps and websites, saves alarms. 4. It answers: The reply is spoken by an online voice." src=".github/readme/how-light.svg" width="100%">
+  <img alt="How it works: 1. You speak: A small Chrome window turns your voice into text. 2. It reads: The text goes to input.txt. Simple word rules find the command. 3. It acts: It presses keys, opens apps and websites, saves alarms. 4. It answers: The voice of your own PC speaks the reply." src=".github/readme/how-light.svg" width="100%">
 </picture>
 
 <img alt="The Jarvis window from October 2024: a glowing blue orb on a dark circuit background" src=".github/readme/jarvis-2024.jpg" width="100%">
 
 <sub>The window from `ui.py`, October 2024.</sub>
 
-## Bring it back to life
+## Start it
 
-You need Windows, Python 3.12 and Google Chrome.
+You need Windows, Python 3.12 or 3.13 and Google Chrome.
 
-**1. Get it, with the library versions it was written for.** Newer ones removed a part that Jarvis needs.
+**1. Get it.**
 
 ```bash
 git clone --depth 1 https://github.com/AnubhavChaturvedi-GitHub/jarvis-ai-assistant.git
 cd jarvis-ai-assistant
-pip install -r requirements.txt "webscout==8.2.3" "pyreqwest-impersonate==0.5.3" "setuptools<80"
+python setup.py
 ```
 
-**2. Fix the ears.** Replace `chromedriver.exe` with the [one that fits your Chrome](https://googlechromelabs.github.io/chrome-for-testing/); the file here is for Chrome 129. In `NetHyTechSTT/listen.py`, take out the line with `--headless=old`. New Chrome versions no longer have that mode.
+**2. Give him a brain.** `setup.py` made a file `settings.txt`. Write your own key into it. The file stays on your computer.
 
-**3. Set your folder.** These files still hold the path of my old computer: `Alert.py`, `Time_Operations/brain.py`, `Time_Operations/throw_alert.py`, `Brain/brain.py`.
+| `SERVICE =` | Key | Good to know |
+|:--|:--|:--|
+| `groq` | [free](https://console.groq.com/keys) | Very fast |
+| `gemini` | [free](https://aistudio.google.com/apikey) | By Google |
+| `openrouter` | [free](https://openrouter.ai/keys) | Many free models |
+| `ollama` | none | Runs on your own computer, with [Ollama](https://ollama.com) |
+| an address | yours | Any service that speaks the OpenAI format |
 
-**4. Start it.**
+Free keys have a daily limit. Jarvis tells you when it is used up.
+
+**3. Talk to him, or type.**
 
 ```bash
 python jarvis.py
 ```
 
-The library set was checked for Windows. A full start on Windows was not part of the December check, so if something else stops you, please open an issue.
+```bash
+python jarvis.py --type
+```
 
-## What answers today
+## Try these five first
 
-| Part | Today | Note |
-|:--|:--|:--|
-| Command rules, 175 websites, keys | ✅ | English words, matched one by one |
-| The voice of Jarvis | ❌ | The free online voice now asks for a key. Answers are still written on the screen |
-| Speech page | ✅ | Opens. It needs the fix in step 2 to be used |
-| Alarms and reminders | ⚠️ | Need step 3. Times at 10 o'clock are ignored |
-| Chat: "Jarvis, ..." | ❌ | The chat service behind it no longer answers |
-| Camera: "what is this" | ❌ | The picture service now asks for a key |
-| "generate image" | ❌ | The free image service has closed |
-| "check weather" | ❌ | Google changed its page |
-
-## Want to help?
-
-The five red parts are mostly one file each. Pull requests are welcome.
-
-| File | What it must do |
+| Say or type | What happens |
 |:--|:--|
-| `TextToSpeech/Fast_DF_TTS.py` | Take text, say it. The voice that is built into Windows would do |
-| `Brain/brain.py` | Take text, give text. Any chat model fits, also one on your own computer |
-| `Vision/Vbrain.py` | Take a picture, give text |
-| `TextToImage/gen_image.py` | Take text, save a picture |
-| `Weather_Check/check_weather.py` | Take a place, give the weather from a real weather service |
+| "Jarvis, why is the sky blue?" | He answers out loud and remembers the last six questions |
+| "open youtube" | The website opens. He knows 175 names |
+| "check weather in Delhi" | Real weather from [Open-Meteo](https://open-meteo.com), no key |
+| "tell me to study at 9:30 pm" | He reminds you once, at 9:30 pm |
+| "generate image a red bicycle" | A picture by [Pollinations](https://pollinations.ai), no key |
+
+## More commands
+
+| Say | What happens |
+|:--|:--|
+| "open notepad", "close" | Opens a program, closes the window in front |
+| "open new tab", "close tab", "go back", "zoom in", "refresh page" | The keys of your browser |
+| "scroll down", "scroll to top" | Moves the page |
+| "play", "pause", "seek forward 10 seconds", "next video" | Keys for YouTube |
+| "play music" | Asks for the song, then opens it on YouTube |
+| "search in google best python books" | Opens the search |
+| "set alarm at 7 am" | One alarm, once |
+| "what is this" | Takes one photo and says what it sees. Needs a model that can see |
+| "send message on whatsapp" | Asks who and what, repeats it, and sends only after your "yes" |
+| "check battery", "set volume level 40", "set brightness percentage 60" | Your PC |
+
+"Jarvis" is only needed for questions. Everything else works without the name.
+
+## What was tested
+
+| Part | How, on 26 December 2026 |
+|:--|:--|
+| Commands | Every sentence on this page and 50 more, with a recorder in place of the keyboard |
+| Weather, pictures, reminders | With the real services |
+| Answers | With a real service in the same format. At Groq, Gemini and OpenRouter only the message for a wrong key |
+| Voice, microphone, camera, volume on Windows | **Not yet.** The code was written and checked on a Mac |
+
+If something stops you on Windows, please open an issue with the last lines you see.
 
 ## Good to know
 
-- It listens all the time while it runs. The word "Jarvis" is only needed for the chat.
-- It needs internet. Speech, voice and websites all go online.
-- It is made for Windows. On a Mac it stops at the start. For a Mac there is [PC-Automation](https://github.com/AnubhavChaturvedi-GitHub/PC-Automation).
-- "close tab" closes the whole window (Alt+F4).
-- It presses keys in the window that is in front. Save your work before you try it.
+- He listens all the time while he runs. Close the small Chrome window to stop him.
+- Chrome sends your voice to its online speech service. Your questions go to the service you chose.
+- The photo of "what is this" is sent to that service too. It is not saved on your disk.
+- He presses keys in the window that is in front. Save your work before you try it.
+- Reminders, pictures and contacts are in the folder `my_files`. Git ignores it.
+- For a Mac there is [PC-Automation](https://github.com/AnubhavChaturvedi-GitHub/PC-Automation).
 
 ## Licence
 

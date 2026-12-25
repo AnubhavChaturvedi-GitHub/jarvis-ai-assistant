@@ -1,48 +1,36 @@
+# The ears: a small Chrome window turns your voice into text (Web Speech API of Chrome).
 from selenium import webdriver
+from selenium.common.exceptions import WebDriverException
 from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-from selenium.webdriver.chrome.service import Service
-from selenium.webdriver.chrome.options import Options
-from os import getcwd
-# Setting up Chrome options with specific arguments
-chrome_options = Options()
-chrome_options.add_argument("--use-fake-ui-for-media-stream")
-chrome_options.add_argument("--headless=old")  # Remove this if you want to see the browser UI
-# Manually set the path to the ChromeDriver executable
-chrome_driver_path = f"{getcwd()}\\chromedriver.exe"
-service = Service(executable_path=chrome_driver_path)
-# Setting up the Chrome driver with the service and options
-driver = webdriver.Chrome(service=service, options=chrome_options)
-# Creating the URL for the website using the current working directory
-website = "https://allorizenproject1.netlify.app/"
-# Opening the website in the Chrome browser
-driver.get(website)
-Recog_File = f"{getcwd()}\\input.txt"
+from selenium.webdriver.support.ui import WebDriverWait
+import time
+import hearing
+from TextToSpeech.Fast_DF_TTS import LAST, LOCK
+
+PAGE = "https://allorizenproject1.netlify.app/"
+
+
 def listen():
-    print("Support in Youtube @NetHyTech")
+    options = webdriver.ChromeOptions()
+    options.add_argument("--use-fake-ui-for-media-stream")      # allows the microphone without a question
+    options.add_argument("--window-size=420,320")
+    driver = webdriver.Chrome(options=options)                  # Selenium fetches the driver that fits your Chrome
     try:
-        start_button = WebDriverWait(driver, 20).until(EC.element_to_be_clickable((By.ID, 'startButton')))
-        start_button.click()
-        print("Listening...")
-        output_text = ""
-        is_second_click = False
+        driver.get(PAGE)
+        WebDriverWait(driver, 20).until(EC.element_to_be_clickable((By.ID, "startButton"))).click()
+        output = driver.find_element(By.ID, "output")
+        print("Listening... leave the small Chrome window open. (NetHyTech on YouTube)")
         while True:
-            output_element = WebDriverWait(driver, 10).until(EC.presence_of_element_located((By.ID, 'output')))
-            current_text = output_element.text.strip()
-            if "Start Listening" in start_button.text and is_second_click:
-                if output_text:
-                    is_second_click = False
-            elif "Listening..." in start_button.text:
-                is_second_click = True
-            if current_text != output_text:
-                output_text = current_text
-                with open(Recog_File, "w") as file:
-                    file.write(output_text.lower())
-                    print("User:", output_text)
-    except KeyboardInterrupt:
-        print("Process interrupted by user.")
-    except Exception as e:
-        print("An error occurred:", e)
+            text = output.text.strip()
+            if text:
+                driver.execute_script("arguments[0].textContent = ''", output)   # so the same words count again
+                if not LOCK.locked() and time.time() - LAST[0] > 1:     # Jarvis does not listen to himself
+                    print("You:", text)
+                    hearing.write(text)
+            time.sleep(0.2)
+    except WebDriverException as e:
+        print("The ears stopped:", str(e).splitlines()[0])
+        print("You can still type:  python jarvis.py --type")
     finally:
         driver.quit()
