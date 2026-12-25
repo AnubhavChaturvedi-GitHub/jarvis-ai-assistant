@@ -14,7 +14,7 @@
 
 <picture>
   <source media="(min-width: 640px)" srcset=".github/readme/say.svg">
-  <img alt="Terminal: > open website youtube github / opens www.youtube.com and www.github.com / > scroll down / presses the down key / > zoom in / presses Ctrl and + / > go back / presses Alt and the left arrow / > tell me to study at 9:30 pm / saves a reminder for 9:30 pm" src=".github/readme/say-phone.svg" width="100%">
+  <img alt="Terminal: You: open website youtube github / opens youtube.com and github.com / You: scroll down / presses the down key / You: zoom in / presses Ctrl and + / You: go back / presses Alt and the left arrow / You: tell me to study at 9:30 pm / saves a reminder for 9:30 pm" src=".github/readme/say-phone.svg" width="100%">
 </picture>
 
 <sub>These are the real answers of the command rules in this repository, tested without pressing any key.</sub>
