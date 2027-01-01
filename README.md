@@ -168,12 +168,13 @@ python jarvis.py --type
 
 ### What was tested
 
-| Part | How, on 26 December 2026 |
+| Part | How |
 |:--|:--|
-| Commands | Every sentence on this page and 50 more, with a recorder in place of the keyboard |
+| Commands | 26 December 2026: every sentence on this page and 50 more, with a recorder in place of the keyboard |
 | Weather, pictures, reminders | With the real services |
 | Answers | With a real service in the same format. At Groq, Gemini and OpenRouter only the message for a wrong key |
-| Voice, microphone, camera, volume on Windows | **Not yet.** The code was written and checked on a Mac |
+| Start on Windows | On a real Windows machine at GitHub with Python 3.12 and 3.13, on 2 January 2027: install, questions to a stand-in service, weather, reminders, the Windows voice, corner message, the Chrome window. [Runs again on every change](tests/windows_start.py) |
+| Your own microphone, camera, volume and brightness on Windows | **Not yet** |
 
 If something stops you on Windows, please open an issue with the last lines you see.
 
