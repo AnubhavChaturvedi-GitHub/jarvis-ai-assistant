@@ -1,86 +1,35 @@
-# pip install psutil
-# CTRL + J Terminal 
-
+import time
 import psutil
-import time
-import time
-from TextToSpeech.Fast_DF_TTS import speak
-import threading
 from Alert import Alert
-
-battery = psutil.sensors_battery()
-
-def battery_Alert():
-    while True:
-        time.sleep(3)
-        percentage = int(battery.percent)
-        if percentage == 100:
-            t1 = threading.Thread(target=Alert,args=("100%charge",))
-            t2 = threading.Thread(target=speak,args=("100% charged. Please unplug it.",))
-            t1.start()
-            t2.start()
-            t1.join()
-            t2.join()
-        elif percentage <= 20:
-            t1 = threading.Thread(target=Alert,args=("Battery Low",))
-            t2 = threading.Thread(target=speak,args=("Sir,Sorry to disturb you but battery is Low now",))
-            t1.start()
-            t2.start()
-            t1.join()
-            t2.join()
-        elif percentage <=10:
-            t1 = threading.Thread(target=Alert,args=("Battery is too Low",))
-            t2 = threading.Thread(target=speak,args=("Sir,Sorry to disturb you but we are running on very low battery power",))
-            t1.start()
-            t2.start()
-            t1.join()
-            t2.join()
-        elif percentage <= 5:
-            t1 = threading.Thread(target=Alert,args=("Battery is going to died",))
-            t2 = threading.Thread(target=speak,args=("Sir,Sorry to disturb you but this is your last chance sir , charge your system now",))
-            t1.start()
-            t2.start()
-            t1.join()
-            t2.join()
-        time.sleep(10)
+from TextToSpeech.Fast_DF_TTS import speak
 
 
+def say(text):
+    Alert(text)
+    speak(text)
 
 
 def check_plug():
-    print("_____started___")
+    """Tells when the charger goes in or out, and once when the battery gets low."""
     battery = psutil.sensors_battery()
-    previous_state = battery.power_plugged
+    if battery is None:             # a PC without a battery
+        return
+    plugged, warned = battery.power_plugged, 101
     while True:
+        time.sleep(3)
         battery = psutil.sensors_battery()
-        if battery.power_plugged != previous_state:
-            if battery.power_plugged:
-                t1 = threading.Thread(target=Alert,args=("Charging **STARTED**",))
-                t2 = threading.Thread(target=speak,args=("Charging Started",))
-                t1.start()
-                t2.start()
-                t1.join()
-                t2.join()
-            else:
-                t1 = threading.Thread(target=Alert,args=("Charging **STOP**",))
-                t2 = threading.Thread(target=speak,args=("Charging Stop",))
-                t1.start()
-                t2.start()
-                t1.join()
-                t2.join()
-      
-            previous_state = battery.power_plugged
-
+        if battery is None:
+            continue
+        if battery.power_plugged != plugged:
+            plugged, warned = battery.power_plugged, 101
+            say("Charging started." if plugged else "Charging stopped.")
+        for level in (5, 10, 20):
+            if not plugged and battery.percent <= level < warned:
+                warned = level
+                say(f"Sir, only {int(battery.percent)} percent battery is left. Please charge.")
+                break
 
 
 def check_percentage():
     battery = psutil.sensors_battery()
-    percent = int(battery.percent)
-    t1 = threading.Thread(target=Alert,args=(f"The device is running on {percent}% power",))
-    t2 = threading.Thread(target=speak,args=(f"The device is running on {percent}% power",))
-    t1.start()
-    t2.start()
-    t1.join()
-    t2.join()
-    
-
+    speak("This PC has no battery." if battery is None else f"The battery is at {int(battery.percent)} percent.")

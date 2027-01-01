@@ -1,39 +1,53 @@
-import threading
-from internet_check import is_Online
-from Alert import Alert
-from Data.DLG_Data import online_dlg,offline_dlg
+# python jarvis.py                  speak to Jarvis (Windows, Chrome, a microphone)
+# python jarvis.py --type           type instead of speaking
+# python jarvis.py --type --quiet   type, and Jarvis only writes
 import random
-from co_brain import Jarvis
-from TextToSpeech.Fast_DF_TTS import speak
-from Automation.Battery  import check_plug
-from Time_Operations.throw_alert import check_schedule,check_Alam
-from os import getcwd
-
-Alam_path = f"{getcwd()}\\Alam_data.txt"
-file_path = f'{getcwd()}\\schedule.txt'
-
-ran_online_dlg = random.choice(online_dlg)
-ran_offline_dlg = random.choice(offline_dlg)
+import sys
+import threading
+from Alert import Alert
+from Data.DLG_Data import offline_dlg, online_dlg
+from internet_check import is_Online
+from TextToSpeech import Fast_DF_TTS as voice
 
 
-def main():
-    if is_Online():
-        t1 = threading.Thread(target=speak,args=(ran_online_dlg,))
-        t3 = threading.Thread(target=check_plug)
-        t4 = threading.Thread(target=check_schedule,args=(file_path,))
-        t5 = threading.Thread(target=Jarvis)
-        t6 = threading.Thread(target=check_Alam,args=(Alam_path,))
-        t1.start()
-        t1.join()
-        t3.start()
-        t4.start()
-        t5.start()
-        t6.start()
-        t3.join()
-        t4.join()
-        t5.join()
-        t6.join()
-    else:
-        Alert(ran_offline_dlg)
+def type_loop():
+    import hearing
+    from co_brain import handle
+    hearing.typed = True
+    print("Type a command, for example: open youtube   check weather in Delhi   Jarvis, who are you?")
+    print("Type exit to stop.")
+    while True:
+        try:
+            text = input("You: ").strip()
+        except (EOFError, KeyboardInterrupt):
+            return
+        if text.lower() in ("exit", "quit"):
+            return
+        if text and not handle(text):
+            print("(No command. Say \"Jarvis, ...\" for a question.)")
 
-main()
+
+def main(typing=False):
+    if not is_Online():
+        Alert(random.choice(offline_dlg))
+        return
+    from Automation.Battery import check_plug
+    from Time_Operations.throw_alert import check_schedule
+    voice.speak(random.choice(online_dlg))
+    for job in (check_plug, check_schedule):
+        threading.Thread(target=job, daemon=True).start()
+    if typing:
+        type_loop()
+        return
+    from co_brain import check_inputs
+    from NetHyTechSTT.listen import listen
+    threading.Thread(target=check_inputs, daemon=True).start()
+    try:
+        listen()
+    except KeyboardInterrupt:
+        pass
+
+
+if __name__ == "__main__":
+    voice.QUIET = "--quiet" in sys.argv
+    main("--type" in sys.argv)

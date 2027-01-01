@@ -1,48 +1,51 @@
-import requests # pip install requests
-from playsound import playsound # pip install playsound==1.2.2
+# The voice: the one that is already on your computer. No internet, no key.
 import os
-from typing import Union # pip install typing
+import shutil
+import subprocess
 import sys
-import time
 import threading
+import time
+from settings import get
 
-def generate_audio(message: str,voice : str = "Matthew"):
-    url: str = f"https://api.streamelements.com/kappa/v2/speech?voice={voice}&text={{{message}}}"
+LOCK = threading.Lock()         # one sentence at a time
+LAST = [0.0]                    # when the last sentence ended
+QUIET = False                   # True = only write (python jarvis.py --type --quiet)
 
-    headers = {'User-Agent':'Mozilla/5.0(Maciontosh;intel Mac OS X 10_15_7)AppleWebKit/537.36(KHTML,like Gecoko)Chrome/119.0.0.0 Safari/537.36'}
-    
-    try:
-        result = requests.get(url=url, headers=headers)
-        return result.content
-    except:
-        return None
-    
+WINDOWS = ("Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer; "
+           "if ($env:JARVIS_VOICE_NAME) { try { $s.SelectVoice($env:JARVIS_VOICE_NAME) } catch {} }; "
+           "$s.Speak($env:JARVIS_SAY)")
+
+
+def say(text):
+    voice = get("VOICE")
+    if sys.platform == "win32":
+        subprocess.run(["powershell", "-NoProfile", "-Command", WINDOWS], creationflags=0x08000000,
+                       env={**os.environ, "JARVIS_SAY": text, "JARVIS_VOICE_NAME": voice})
+    elif sys.platform == "darwin":
+        subprocess.run(["say"] + (["-v", voice] if voice else []) + ["--", text])
+    elif shutil.which("espeak-ng") or shutil.which("espeak"):
+        subprocess.run([shutil.which("espeak-ng") or shutil.which("espeak"), "--", text])
+
+
 def print_animated_message(message):
     for char in message:
         sys.stdout.write(char)
         sys.stdout.flush()
-        time.sleep(0.050)  # Adjust the sleep duration for the animation speed
+        time.sleep(0 if QUIET else 0.03)
     print()
 
-def Co_speak(message: str, voice: str = "Matthew", folder: str = "", extension: str = ".mp3") -> Union[None,str]:
-    try:
-        result_content = generate_audio(message,voice)
-        file_path = os.path.join(folder,f"{voice}{extension}")
-        with open(file_path,"wb") as file:
-            file.write(result_content)
-        playsound(file_path)
-        os.remove(file_path)
-        return None
-    except Exception as e:
-        print(e)
 
 def speak(text):
-    t1 = threading.Thread(target=Co_speak,args=(text,))
-    t2 = threading.Thread(target=print_animated_message,args=(text,))
-    t1.start()
-    t2.start()
-    t1.join()
-    t2.join()
-
-
-#c
+    text = str(text or "").strip()
+    if not text:
+        return
+    with LOCK:
+        writing = threading.Thread(target=print_animated_message, args=("Jarvis: " + text,))
+        writing.start()
+        if not QUIET:
+            try:
+                say(text[:3000])
+            except OSError as e:
+                print("No voice:", e)
+        writing.join()
+        LAST[0] = time.time()

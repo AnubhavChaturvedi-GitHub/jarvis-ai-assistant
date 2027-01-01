@@ -1,23 +1,14 @@
-import os
-from winotify import Notification, audio
-from os import getcwd
+# A small message in the corner of the screen (Windows). Elsewhere it is only written.
+import re
+import sys
 
-def Alert(Text):
-    icon_path = r"C:\Users\chatu\OneDrive\Desktop\Jarvis\logo.png"
 
-    toast = Notification(
-        app_id="🟢 J.A.R.V.I.S.",
-        title=Text,
-        duration="long",
-        icon=icon_path
-    )
-
+def Alert(text):
+    if sys.platform != "win32":
+        print("[message]", text)
+        return
+    text = re.sub(r"[^\w\s.,:;!?%'-]", "", str(text))         # only plain text goes into the message
+    from winotify import Notification, audio
+    toast = Notification(app_id="J.A.R.V.I.S.", title=text, duration="long")
     toast.set_audio(audio.Default, loop=False)
-
-
-    toast.add_actions(label="Click me", launch="https://www.google.com")
-    toast.add_actions(label="Dismiss", launch="https://www.google.com")
-
-
     toast.show()
-

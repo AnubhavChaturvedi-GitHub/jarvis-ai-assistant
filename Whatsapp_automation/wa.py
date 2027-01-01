@@ -1,39 +1,35 @@
-import pywhatkit as kit
-import datetime
+# Sends a WhatsApp message through WhatsApp Web. You must be signed in there in your browser.
+# The people are in my_files/contacts.txt, one per line:  rahul = +91 and the number
+import hearing
+from settings import CONTACTS
 from TextToSpeech.Fast_DF_TTS import speak
-from os import getcwd
 
-now = datetime.datetime.now()
-hour = now.hour
-minute = now.minute
 
-def clear_file():
-    with open(f"{getcwd()}\\input.txt","w") as file:
-        file.truncate(0)
-        
-anubhav = "+919606348280"
+def contacts():
+    if not CONTACTS.exists():
+        return {}
+    lines = [line.split("=", 1) for line in CONTACTS.read_text(encoding="utf-8-sig").splitlines() if "=" in line]
+    return {name.strip().lower(): number.replace(" ", "") for name, number in lines if name.strip()}
+
 
 def send_msg_wa():
-    speak("who do you want to send sir ?")
-    output_text = ""
-    while True:
-        with open("input.txt","r") as file:
-            input_text = file.read().lower() 
-        if input_text != output_text:
-            output_text = input_text
-            if output_text.startswith("send to") or output_text.startswith("send tu"):
-                output_text.replace("send to","")
-                output_text.replace("send tu","")
-                if "anubhav" in output_text:
-                    speak("By the way what is the message , sir ?")
-                    while True:
-                       with open("input.txt","r") as file:
-                          input_text = file.read().lower() 
-                          if input_text != output_text:
-                              output_text = input_text
-                              if output_text.startswith("message is"):
-                                  message =  output_text.replace("message is","")
-                                  kit.sendwhatmsg(anubhav,message,hour,minute+1)
-                                  speak("message send successfully")
-                                 
-
+    people = contacts()
+    if not people:
+        return "I know nobody yet. Write your people into the file contacts dot txt in the folder my files."
+    speak("Who do you want to send it to, sir?")
+    answer = hearing.next_text(30)
+    name = next((n for n in people if n in answer), None)
+    if not name:
+        return "I do not have this person in contacts dot txt."
+    speak(f"What is the message for {name}?")
+    message = hearing.next_text(60)
+    if message.startswith("message is"):
+        message = message[len("message is"):].strip()
+    if not message:
+        return "I heard no message, so I sent nothing."
+    speak(f"I send to {name}: {message}. Say yes.")
+    if not hearing.next_text(20).startswith("yes"):
+        return "I sent nothing."
+    import pywhatkit
+    pywhatkit.sendwhatmsg_instantly(people[name], message)
+    return "The message is on its way."

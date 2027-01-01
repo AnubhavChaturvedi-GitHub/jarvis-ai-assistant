@@ -1,121 +1,86 @@
-from Automation.open_App import open_App
-from Automation.Web_Open import openweb
-import pyautogui as gui
-from Automation.Play_Music_YT import play_music_on_youtube
-from TextToSpeech import Fast_DF_TTS
-from Automation.playmusic_Sfy import play_music_on_spotify
-from Automation.Battery import check_percentage
-from os import getcwd
+# Commands that press keys, open websites and open programs.
+import threading
 import time
+import webbrowser
+from urllib.parse import quote_plus
+import hearing
+from Automation.Battery import check_percentage
+from Automation.Web_Open import find_websites, openweb
+from Automation.open_App import open_App
+from Automation.scrool_system import perform_scroll_action
 from Automation.tab_automation import perform_browser_action
 from Automation.Youtube_play_back import perform_media_action
-import pywhatkit
-from Automation.scrool_system import perform_scroll_action
-import threading
 from TextToSpeech.Fast_DF_TTS import speak
 
-def play():
-    gui.press("space")
-    
-def search_google(text):
-    pywhatkit.search(text)
 
-def close():
-    gui.hotkey('alt','f4')
-    
-def search(text):
+def together(sentence, action, *args):
+    """Speaks and acts at the same time."""
+    voice = threading.Thread(target=speak, args=(sentence,))
+    voice.start()
+    action(*args)
+    voice.join()
+
+
+def play_music_on_youtube(song):
+    import pywhatkit
+    pywhatkit.playonyt(song)
+
+
+def search_here(text):
+    """Writes into the search field of the page in front ("/" works on YouTube, GitHub and others)."""
+    import pyautogui as gui
     gui.press("/")
     time.sleep(0.3)
-    gui.write(text)
+    gui.write(text, interval=0.02)
+    gui.press("enter")
+
 
 def Open_Brain(text):
-    if "website" in text or "open website named" in text:
-        text = text.replace("open","").strip()
-        text = text.replace("website","").strip()
-        text = text.replace("open website named","").strip()
-        t1 = threading.Thread(target=speak,args=(f"Navigating {text} website",))
-        t2 = threading.Thread(target=openweb,args=(text,))
-        t1.start()
-        t2.start()
-        t1.join()
-        t2.join()
+    name = text.replace("open website named", "").replace("open", "", 1).replace("website", "").strip(" .")
+    if not name:
+        speak("What should I open, sir?")
+    elif find_websites(name) and not text.endswith((" app", " application")):
+        together(f"Opening {name}.", openweb, name)
+    elif "website" in text:
+        speak(f"I do not know the website {name}. Say: search in google {name}.")
     else:
-        text = text.replace("open","").strip()
-        text = text.replace("app","").strip()
-        t1 = threading.Thread(target=speak,args=(f"Navigating {text} application",))
-        t2 = threading.Thread(target=open_App,args=(text,))
-        t1.start()
-        t2.start()
-        t1.join()
-        t2.join()
-        
-def clear_file():
-    with open(f"{getcwd()}\\input.txt","w") as file:
-        file.truncate(0)
+        name = name.removesuffix(" app").removesuffix(" application")
+        together(f"Opening {name}.", open_App, name)
+
 
 def Auto_main_brain(text):
-   try: 
+    """Does the command. Gives back False when the sentence is no command."""
+    if perform_browser_action(text):                    # first, because "open new tab" also starts with open
+        return True
     if text.startswith("open"):
         Open_Brain(text)
-    elif "close" in text:
-        close()
-    elif "play music" in text or "play music on youtube" in text:
-        Fast_DF_TTS.speak("which song do you want to play sir.")
-        clear_file()
-        output_text = ""
-        while True:
-            with open("input.txt","r") as file:
-                input_text = file.read().lower()
-            if input_text != output_text:
-                output_text = input_text
-                if output_text.endswith("song"):
-                    play_music_on_youtube(output_text)
-                    break
-                    
-        else:
-            pass
-        
-    elif "play some music" in text or "play music on spotify" in text:
-        Fast_DF_TTS.speak("Which song do you want to play, sir.")
-        clear_file()
-        output_text = ""
-        while True:
-            with open("input.txt", "r") as file:
-                input_text = file.read().lower()
-            if input_text != output_text:
-                output_text = input_text
-                if output_text.endswith("song"):
-                    play_music_on_spotify(output_text)
-                    break
-
-    elif "check battery percentage" in text or "check battery level" in text:
+    elif text.startswith("close"):
+        import pyautogui
+        pyautogui.hotkey("alt", "f4")
+    elif "play music on spotify" in text or "play some music" in text:
+        from Automation.playmusic_Sfy import play_music_on_spotify
+        speak("Which song do you want to play, sir?")
+        song = hearing.next_text(30)
+        if song:
+            play_music_on_spotify(song)
+    elif "play music" in text:
+        speak("Which song do you want to play, sir?")
+        song = hearing.next_text(30)
+        if song:
+            together(f"Playing {song}.", play_music_on_youtube, song)
+    elif "check battery" in text:
         check_percentage()
+    elif "search in google" in text or "search on google" in text:
+        what = text.replace("search in google", "").replace("search on google", "").strip(" .")
+        together(f"Searching for {what}.", webbrowser.open, "https://www.google.com/search?q=" + quote_plus(what))
     elif text.startswith("search"):
-        text = text.replace("search","")
-        text = text.strip()
-        t1 = threading.Thread(target=speak,args=(f"doing research about {text}",))
-        t2 = threading.Thread(target=search,args=(text,))
-        t1.start()
-        t2.start()
-        t1.join()
-        t2.join()
-        time.sleep(0.5)
-        gui.press("enter")
-    elif "search in google" in text:
-        text = text.replace("search in google","")
-        t1 = threading.Thread(target=speak,args=(f"performing research about {text} in google search engine",))
-        t2 = threading.Thread(target=search_google,args=(text,))
-        t1.start()
-        t2.start()
-        t1.join()
-        t2.join()
-    elif "play" in text or "stop" in text or "pause" in text:
-        play()
+        what = text.replace("search", "", 1).strip(" .")
+        together(f"Searching for {what}.", search_here, what)
+    elif perform_media_action(text) or perform_scroll_action(text):
+        pass
+    elif text.startswith(("play", "stop", "pause")) and len(text.split()) < 4:      # "pause the video"
+        import pyautogui
+        pyautogui.press("space")
     else:
-        perform_browser_action(text)
-        perform_media_action(text)
-        perform_scroll_action(text)
-        
-   except Exception as e:
-       print("error : " + e)
-       
+        return False
+    return True
